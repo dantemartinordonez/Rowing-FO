@@ -101,6 +101,29 @@ details>summary{cursor:pointer;font-weight:700}
 #msg:empty{display:none}
 main>button:not(.primary){background:#fff;box-shadow:var(--sombra);min-height:52px}
 [hidden]{display:none!important}
+
+/* ---------- Celular: vistas + barra inferior + pasos ---------- */
+main.wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+main>.vista,main>form{background:var(--blanco);border-radius:var(--radio);box-shadow:var(--sombra);padding:18px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+.vista>*,.vista form,.paso{min-width:0}
+.vista form{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.paso{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.paso[hidden]{display:none}
+.pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pasos span{font-size:12px;font-weight:700;color:var(--gris);text-align:center;padding:8px 2px;border-bottom:4px solid var(--linea)}
+.pasos span.on{color:var(--negro);border-color:var(--rojo)}
+.pasos span.hecho{color:var(--negro);border-color:#141416}
+.pie{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.pie #atras[hidden]{display:none}.pie button{min-height:56px}
+.pie:has(#atras[hidden]){grid-template-columns:1fr}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border-top:1px solid var(--linea);padding:6px 8px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.nav button{background:none;border:0;border-radius:12px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:12px;font-weight:700;color:var(--gris);padding:4px}
+.nav button[hidden]{display:none}.nav:has(button[hidden]){grid-template-columns:repeat(2,1fr)}
+.nav button.on{color:var(--rojo)}
+.nav button span{display:flex;gap:4px;align-items:center}
+.nav i{font-style:normal;background:var(--rojo);color:#fff;border-radius:99px;min-width:18px;padding:0 5px;font-size:11px}
+.nav i:empty{display:none}
+#msg{bottom:calc(84px + env(safe-area-inset-bottom))}
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>.miniaturas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.miniaturas>div{display:grid;gap:4px}.miniaturas img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid #e4e5e7}.mapa{height:60vh;min-height:300px;border:1px solid #e4e5e7;border-radius:8px;position:relative;z-index:0}.botones{display:grid;grid-template-columns:1fr 1fr;gap:8px}.botones button[aria-pressed=true]{background:#141416;color:#fff}</style>
@@ -152,62 +175,80 @@ main>button:not(.primary){background:#fff;box-shadow:var(--sombra);min-height:52
   <label>Fecha<input type="date" id="fecha"></label>
   <label id="labCamioneta" hidden>Camioneta<select id="camioneta"></select></label>
 </div>
-<h2>1. Inicio del día: material en la camioneta</h2>
-<div id="enCamioneta" class="card"></div>
-<button type="button" id="abrirRetiro">Retirar material del depósito</button>
-<div id="retiro" class="card" hidden>
-  <label>ARATO del material<select id="retArato"></select></label>
-  <div id="retBox"></div>
-  <div id="retMats"></div>
-  <button type="button" class="primary" id="retGuardar">Guardar retiro</button>
-</div>
-<h2 id="tituloTareas">2. Tareas realizadas</h2>
-<div id="pend" class="card" hidden></div>
-<form id="form">
-  <label>ARATO (número de obra)<select id="arato" required></select></label>
-  <div id="tareaBox"></div>
-  <label>Cantidad de la tarea (obligatorio)<input type="number" id="cant" min="0.01" step="any" inputmode="decimal" required></label>
-  <h2>Materiales usados</h2>
-  <div id="rapidos" class="col"></div>
-  <div id="matBox"></div>
-  <div id="mats"></div>
-  <div id="desm" hidden>
-    <h2>Material retirado de la obra</h2>
-    <div class="muted">Lo que desmontaste y traés al depósito. No se descuenta del stock.</div>
-    <div id="desmLista"></div>
-    <button type="button" id="desmAgregar">Agregar material retirado</button>
-    <datalist id="desmNombres"></datalist>
+<section id="vInicio" class="vista">
+  <h2>Inicio del día</h2>
+  <div class="muted">Material que hay en tu camioneta. Si cargaste más en el depósito, registralo acá.</div>
+  <div id="enCamioneta" class="card"></div>
+  <button type="button" id="abrirRetiro">Retirar material del depósito</button>
+  <div id="retiro" class="card" hidden>
+    <label>ARATO del material<select id="retArato"></select></label>
+    <div id="retBox"></div>
+    <div id="retMats"></div>
+    <button type="button" class="primary" id="retGuardar">Guardar retiro</button>
   </div>
-  <h2>Ubicación del trabajo (opcional)</h2>
-  <button type="button" id="abrirMapa">Abrir mapa</button>
-  <div id="zonaMapa" hidden style="display:grid;gap:8px">
-    <div class="botones"><button type="button" id="mMover">Mover mapa</button><button type="button" id="mPunto">Marcar punto</button>
-      <button type="button" id="mTrazar">Trazar calle</button><button type="button" id="mYo">Mi ubicación</button></div>
-    <div class="muted" id="ayuda"></div>
-    <div id="mapa" class="mapa"></div>
-    <div class="botones"><button type="button" id="mDeshacer">Deshacer</button><button type="button" id="mBorrar">Borrar dibujo</button></div>
+</section>
+<section id="vTarea" class="vista" hidden>
+  <div id="pend" class="card" hidden></div>
+  <form id="form" novalidate>
+    <div class="pasos"><span data-i="1">1 · Tarea</span><span data-i="2">2 · Materiales</span><span data-i="3">3 · Fotos y estado</span></div>
+    <div class="paso" data-p="1">
+      <label>ARATO (número de obra)<select id="arato"></select></label>
+      <div id="tareaBox"></div>
+      <label>Cantidad de la tarea (obligatorio)<input type="number" id="cant" min="0.01" step="any" inputmode="decimal"></label>
+    </div>
+    <div class="paso" data-p="2" hidden>
+      <h2>Materiales usados</h2>
+      <div id="rapidos" class="col"></div>
+      <div id="matBox"></div>
+      <div id="mats"></div>
+      <div id="desm" hidden>
+        <h2>Material retirado de la obra</h2>
+        <div class="muted">Lo que desmontaste y traés al depósito. No se descuenta del stock.</div>
+        <div id="desmLista"></div>
+        <button type="button" id="desmAgregar">Agregar material retirado</button>
+        <datalist id="desmNombres"></datalist>
+      </div>
+    </div>
+    <div class="paso" data-p="3" hidden>
+      <h2>Fotos (máximo 5, opcional)</h2>
+      <div class="botones"><button type="button" id="fCam">Sacar foto</button><button type="button" id="fGal">Elegir de la galería</button></div>
+      <input type="file" id="fInCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="fInGal" accept="image/*" multiple hidden>
+      <div class="muted" id="fCuenta"></div>
+      <div id="fotos" class="miniaturas"></div>
+      <h2>Ubicación del trabajo (opcional)</h2>
+      <button type="button" id="abrirMapa">Abrir mapa</button>
+      <div id="zonaMapa" hidden style="display:grid;gap:8px">
+        <div class="botones"><button type="button" id="mMover">Mover mapa</button><button type="button" id="mPunto">Marcar punto</button>
+          <button type="button" id="mTrazar">Trazar calle</button><button type="button" id="mYo">Mi ubicación</button></div>
+        <div class="muted" id="ayuda"></div>
+        <div id="mapa" class="mapa"></div>
+        <div class="botones"><button type="button" id="mDeshacer">Deshacer</button><button type="button" id="mBorrar">Borrar dibujo</button></div>
+      </div>
+      <label>¿Cómo quedó la tarea?<select id="estado"><option value="">Elegí una opción</option><option value="Finalizada">Finalizada</option><option value="Pendiente">Pendiente, sigue otro día</option></select></label>
+      <label>Observaciones<textarea id="obs" rows="3" maxlength="1000"></textarea></label>
+    </div>
+    <div class="pie"><button type="button" id="atras" hidden>Atrás</button><button type="button" class="primary" id="sigue">Siguiente</button><button class="primary" id="enviar" hidden>Guardar tarea</button></div>
+  </form>
+</section>
+<section id="vCierre" class="vista" hidden>
+  <h2>Mi día</h2>
+  <div id="movs"></div>
+  <div id="miDia"></div>
+  <h2>Fin del día</h2>
+  <div class="muted">Devolvé al depósito lo que no vas a usar. Lo que no devuelvas queda en la camioneta para el próximo día.</div>
+  <button type="button" id="abrirDevol">Devolver material</button>
+  <div id="devol" class="card" hidden>
+    <div id="devLista"></div>
+    <button type="button" class="primary" id="devGuardar">Guardar devolución</button>
   </div>
-  <h2>Fotos (máximo 5, opcional)</h2>
-  <div class="botones"><button type="button" id="fCam">Sacar foto</button><button type="button" id="fGal">Elegir de la galería</button></div>
-  <input type="file" id="fInCam" accept="image/*" capture="environment" hidden>
-  <input type="file" id="fInGal" accept="image/*" multiple hidden>
-  <div class="muted" id="fCuenta"></div>
-  <div id="fotos" class="miniaturas"></div>
-  <label>¿Cómo quedó la tarea?<select id="estado" required><option value="">Elegí una opción</option><option value="Finalizada">Finalizada</option><option value="Pendiente">Pendiente, sigue otro día</option></select></label>
-  <label>Observaciones<textarea id="obs" rows="3" maxlength="1000"></textarea></label>
-  <button class="primary" id="enviar">Guardar tarea</button>
-</form>
-<h2>Mi día</h2>
-<div id="movs"></div>
-<div id="miDia"></div>
-<h2 id="tituloDevol">3. Fin del día: devolver al depósito</h2>
-<div class="muted">Lo que no devuelvas queda en la camioneta para el próximo día.</div>
-<button type="button" id="abrirDevol">Devolver material</button>
-<div id="devol" class="card" hidden>
-  <div id="devLista"></div>
-  <button type="button" class="primary" id="devGuardar">Guardar devolución</button>
-</div>
-<button id="cerrar" class="primary" hidden>Cerrar el día</button>
+  <button id="cerrar" class="primary" hidden>Cerrar el día</button>
+</section>
+<nav class="nav" id="nav" aria-label="Secciones">
+  <button type="button" data-v="vInicio" class="on"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/></svg>Inicio</button>
+  <button type="button" data-v="vTarea"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg><span>Tarea <i id="navCnt"></i></span></button>
+  <button type="button" data-v="vCierre"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg>Cierre</button>
+</nav>
 <div id="msg" role="status"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -482,16 +523,17 @@ function lineas(r){
 }
 // Los técnicos que solo cargan material no ven las tareas
 function aplicarModo(){
-  $('tituloTareas').hidden=$('form').hidden=!!S.solo;
-  $('tituloDevol').textContent=S.solo?'2. Fin del día: devolver al depósito':'3. Fin del día: devolver al depósito';
+  document.querySelector('[data-v="vTarea"]').hidden=!!S.solo;
+  if(S.solo&&!$('vTarea').hidden)vista('vInicio');
 }
 function pintarDia(d){
+  $('navCnt').textContent=d.dia.length?String(d.dia.length):'';
   var hay=S.solo?d.movimientos.some(function(m){return m.fecha===$('fecha').value&&m.tec===$('tec').value&&m.tipo!=='Inicial'}):d.dia.length;
   $('pend').hidden=!d.pendientes.length;
   $('pend').replaceChildren(el('h2',{},'Tus tareas pendientes'),...d.pendientes.map(function(r){return el('button',{type:'button',onclick:function(){
     S.trabajo=r.trabajo;S.tarea=r.tarea;
     if(![...$('arato').options].some(function(o){return o.value===r.arato}))$('arato').append(el('option',{value:r.arato},r.arato));
-    $('arato').value=r.arato;revisarMats();pintarRapidos();pintarMats();S.tarea={c:r.tarea.c,n:r.tarea.n};pintarTarea();say('Cargá lo que hiciste en esta tarea.');$('form').scrollIntoView()}},'Continuar: '+r.tarea.n+' (ARATO '+r.arato+')')}));
+    $('arato').value=r.arato;revisarMats();pintarRapidos();pintarMats();S.tarea={c:r.tarea.c,n:r.tarea.n};pintarTarea();say('Cargá lo que hiciste en esta tarea.');irPaso(1);window.scrollTo(0,0)}},'Continuar: '+r.tarea.n+' (ARATO '+r.arato+')')}));
   var nodos=d.dia.map(function(r){
     var c=lineas(r);
     if(!d.cerrado){var seguro=false,b=el('button',{type:'button'},'Eliminar');
@@ -576,6 +618,9 @@ $('fecha').onchange=cargar;
 $('arato').onchange=function(){say('');revisarMats();pintarRapidos();pintarMats();var q=$('matBox').querySelector('input');q.value='';q.oninput()};
 $('form').onsubmit=function(ev){
   ev.preventDefault();
+  if(paso<3)return $('sigue').click();
+  var falla=validarPaso(1)||validarPaso(2);if(falla)return say(falla);
+  if(!$('estado').value)return say('Indicá cómo quedó la tarea.');
   if(!$('tec').value)return say('Elegí tu nombre.');
   if(!$('fecha').value)return say('Elegí la fecha.');
   if(!$('camioneta').value)return say('Elegí la camioneta.');
@@ -587,7 +632,7 @@ $('form').onsubmit=function(ev){
   servidor('guardar',[{id:S.id,trabajo:S.trabajo,tec:$('tec').value,fecha:$('fecha').value,camioneta:$('camioneta').value,arato:$('arato').value,tarea:S.tarea,cant:$('cant').value,
     materiales:S.mats,retirado:retirado,fotos:S.fotos,estado:$('estado').value,obs:$('obs').value,mapa:dibujo()}],function(){
     limpiarMapa();
-    S.id=nuevoId();S.trabajo='';S.tarea=null;S.mats=[];S.ret2=[];S.fotos=[];pintarFotos();$('cant').value=$('estado').value=$('obs').value='';
+    S.id=nuevoId();S.trabajo='';S.tarea=null;S.mats=[];S.ret2=[];S.fotos=[];pintarFotos();irPaso(1);$('cant').value=$('estado').value=$('obs').value='';
     pintarTarea();pintarMats();say('Tarea guardada. Podés cargar otra o cerrar el día.');cargar();
   },function(){$('enviar').disabled=false});
 };
@@ -597,6 +642,38 @@ $('cerrar').onclick=function(){
   $('cerrar').disabled=true;
   servidor('cerrar',[$('tec').value,$('fecha').value],function(){say('Día cerrado.');cargar()},function(){$('cerrar').disabled=false});
 };
+// ---------- Vistas (barra inferior) y pasos de la tarea ----------
+function vista(id){
+  ['vInicio','vTarea','vCierre'].forEach(function(v){$(v).hidden=v!==id});
+  [].forEach.call(document.querySelectorAll('#nav button'),function(b){b.classList.toggle('on',b.dataset.v===id)});
+  say('');window.scrollTo(0,0);
+}
+[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){vista(b.dataset.v)}});
+var paso=1;
+function irPaso(n){
+  paso=n;
+  [].forEach.call(document.querySelectorAll('.paso'),function(p){p.hidden=Number(p.dataset.p)!==n});
+  [].forEach.call(document.querySelectorAll('.pasos span'),function(x){var i=Number(x.dataset.i);x.className=i===n?'on':i<n?'hecho':''});
+  $('atras').hidden=n===1;$('sigue').hidden=n===3;$('enviar').hidden=n!==3;
+  if(n===2){pintarRapidos();pintarMats()}
+  window.scrollTo(0,0);
+}
+function validarPaso(n){
+  if(n===1){
+    if(!$('arato').value)return 'Elegí el ARATO.';
+    if(!S.tarea)return 'Falta elegir la tarea.';
+    if(!S.tarea.n.trim())return 'Escribí el nombre de la tarea.';
+    if(!(Number($('cant').value)>0))return 'Indicá la cantidad de la tarea.';
+  }
+  if(n===2){
+    if(S.mats.some(function(m){return !(Number(m.q)>0)}))return 'Completá la cantidad de cada material.';
+    if(admiteDesmonte()&&S.ret2.some(function(x){return !x.n.trim()||!(Number(x.q)>0)}))return 'Completá nombre y cantidad del material retirado.';
+  }
+  return '';
+}
+$('sigue').onclick=function(){var e=validarPaso(paso);if(e)return say(e);say('');irPaso(paso+1)};
+$('atras').onclick=function(){say('');irPaso(paso-1)};
+irPaso(1);
 cargar();
 </script>
 </body>
